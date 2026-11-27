@@ -13,18 +13,12 @@
   />
   <title>Playtime Calendar</title>
   <style>
-    :root {
-      --color1: #FFFFFF;
-      --color2: #FFFFFF;
-      --color3: #AAAAAA;
-      --color4: #666666;
-    }
     html,
     body {
       margin: 0;
       width: 100%;
       height: 100%;
-      overflow: hidden;
+      overflow: hidden; 
       background-color: transparent;
       color: white;
       font-family: 'Segoe UI', Arial, sans-serif;
@@ -32,7 +26,7 @@
       flex-direction: column;
       align-items: center;
       padding: 20px;
-      touch-action: pan-x;
+      touch-action: pan-x; 
       box-sizing: border-box;
     }
     h1 {
@@ -40,11 +34,12 @@
       text-align: center;
       width: 100%;
       user-select: none;
-      color: var(--color1);
-      background: linear-gradient(90deg,var(--color1) 0%,var(--color2) 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color:var(--color1);
+      display:inline-block;
+      background:linear-gradient(90deg,var(--color1) 0%,var(--color2) 100%);
+      -webkit-background-clip:text;
+      background-clip:text;
+      -webkit-text-fill-color:transparent;
     }
     .calendar-container {
       display: flex;
@@ -53,13 +48,13 @@
     }
     .calendar {
       display: grid;
-      grid-template-columns: repeat(5, 60px);
+      grid-template-columns: repeat(5, 60px); 
       gap: 10px;
       justify-content: center;
     }
     .day {
-      width: 60px;
-      height: 60px;
+      width: 60px; 
+      height: 60px; 
       background-color: rgba(26, 43, 61, 0.4);
       display: flex;
       flex-direction: column;
@@ -71,17 +66,38 @@
       box-sizing: border-box;
       user-select: none;
       border: 1px solid rgba(255, 255, 255, 0.1);
-      color: var(--color1);
-      background-image:
-        linear-gradient(rgba(26,43,61,0.4),rgba(26,43,61,0.4)),
-        linear-gradient(90deg,var(--color1) 0%,var(--color2) 100%);
-      background-clip: padding-box;
     }
     .day.played {
       background-color: rgba(30, 130, 76, 0.7);
     }
     .day.today {
       border: 2px solid #00aced;
+    }
+    /* CALENDAR DAY NUMBERS */
+    .dayNumber {
+      display:inline-block;
+      color:var(--color1);
+      background:linear-gradient(90deg,var(--color1) 0%,var(--color2) 100%);
+      -webkit-background-clip:text;
+      background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+    /* POPUP PRIMARY TEXT */
+    .popupPrimary {
+      color:var(--color1);
+      background:linear-gradient(90deg,var(--color1) 0%,var(--color2) 100%);
+      -webkit-background-clip:text;
+      background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+    /* POPUP SECONDARY TEXT */
+    .popupSecondary {
+      display:inline-block;
+      color:var(--color3);
+      background:linear-gradient(90deg,var(--color3) 0%,var(--color4) 100%);
+      -webkit-background-clip:text;
+      background-clip:text;
+      -webkit-text-fill-color:transparent;
     }
     /* LIQUID GLASS STREAK BADGE FOR POPUP CARD */
     .streakBadge {
@@ -100,7 +116,7 @@
       font-size: 11px;
       font-weight: 800;
       color: #ffffff;
-      box-shadow:
+      box-shadow: 
         inset 0 1px 1px rgba(255, 255, 255, 0.3),
         0 4px 10px rgba(255, 40, 100, 0.3),
         0 1px 3px rgba(0, 0, 0, 0.4);
@@ -119,26 +135,10 @@
       fill: #fff;
       filter: drop-shadow(0 1px 2px rgba(255, 90, 0, 0.6));
     }
-    /* PRIMARY TEXT */
-    .primaryText {
-      color: var(--color1);
-      background: linear-gradient(90deg,var(--color1) 0%,var(--color2) 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    /* SECONDARY / GREY TEXT */
-    .secondaryText {
-      color: var(--color3);
-      background: linear-gradient(90deg,var(--color3) 0%,var(--color4) 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
   </style>
 </head>
 <body>
-  <h1 id="calendar-title" class="primaryText">Loading...</h1>
+  <h1 id="calendar-title">Loading...</h1>
   <div class="calendar-container">
     <div class="calendar" id="calendar"></div>
   </div>
@@ -207,6 +207,7 @@
         ]);
         csvRows = csvRes.trim().split("\n").slice(1).map(row => row.split(","));
         gameData = apiRes;
+        
         isLoading = false;
         buildCalendar();
       } catch (e) {
@@ -232,6 +233,7 @@
       const today = new Date();
       const isCurrentMonth = (month === today.getMonth() && year === today.getFullYear());
       const monthName = currentDate.toLocaleString("default", { month: "long" });
+      
       title.textContent = `${monthName} ${year}`;
       const playedDates = new Set();
       for (const row of csvRows) {
@@ -254,8 +256,8 @@
           classes += " today";
         }
         htmlString += `
-          <div class="${classes} primaryText" onclick="showGamesByDay(${dateNum})">
-            ${dateNum}<span></span>
+          <div class="${classes}" onclick="showGamesByDay(${dateNum})">
+            <span class="dayNumber">${dateNum}</span><span></span>
           </div>
         `;
       });
@@ -266,21 +268,24 @@
       showGames(selectedDay);
     }
     let touchStartX = 0;
-    document.addEventListener("touchstart", (e) => {
-      if (isPopupOpen) return;
-      touchStartX = e.touches[0].clientX;
+    document.addEventListener("touchstart", (e) => { 
+      if (isPopupOpen) return; 
+      touchStartX = e.touches[0].clientX; 
     });
-    document.addEventListener("touchend", (e) => {
-      if (isPopupOpen) return;
-      handleSwipe(touchStartX, e.changedTouches[0].clientX);
+    
+    document.addEventListener("touchend", (e) => { 
+      if (isPopupOpen) return; 
+      handleSwipe(touchStartX, e.changedTouches[0].clientX); 
     });
-    document.addEventListener("mousedown", (e) => {
-      if (isPopupOpen) return;
-      touchStartX = e.clientX;
+    
+    document.addEventListener("mousedown", (e) => { 
+      if (isPopupOpen) return; 
+      touchStartX = e.clientX; 
     });
-    document.addEventListener("mouseup", (e) => {
-      if (isPopupOpen) return;
-      handleSwipe(touchStartX, e.clientX);
+    
+    document.addEventListener("mouseup", (e) => { 
+      if (isPopupOpen) return; 
+      handleSwipe(touchStartX, e.clientX); 
     });
     function handleSwipe(startX, endX) {
       const diff = startX - endX;
@@ -296,6 +301,7 @@
     function calculateStreakForDay(gameId, targetDay) {
       const gameDates = new Set();
       const targetKey = formatDateKey(targetDay);
+      
       gameData.forEach(g => {
         if (g.id === gameId && g.minutes > 0) {
           const key = formatDateKey(g.date);
@@ -330,7 +336,7 @@
       popup.style.justifyContent = "center";
       popup.style.alignItems = "center";
       popup.style.zIndex = "999";
-      popup.style.touchAction = "pan-y";
+      popup.style.touchAction = "pan-y"; 
       const box = document.createElement("div");
       box.style.background = "rgba(26, 43, 61, 0.95)";
       box.style.backdropFilter = "blur(12px)";
@@ -344,7 +350,7 @@
       box.onclick = (e) => e.stopPropagation();
       const title = document.createElement("h2");
       title.innerText = day.toLocaleDateString();
-      title.className = "primaryText";
+      title.className = "popupPrimary";
       box.appendChild(title);
       const targetDayKey = formatDateKey(day);
       const dayGames = gameData.filter(g => formatDateKey(g.date) === targetDayKey && g.minutes > 0);
@@ -359,7 +365,7 @@
       if (filtered.length === 0) {
         const none = document.createElement("div");
         none.innerText = "No games found.";
-        none.className = "secondaryText";
+        none.className = "popupSecondary";
         box.appendChild(none);
       } else {
         filtered.forEach(g => {
@@ -373,6 +379,7 @@
           card.style.borderRadius = "10px";
           const dayStreak = calculateStreakForDay(g.id, day);
           let badgeHtml = "";
+          
           if (dayStreak >= 2) {
             badgeHtml = `
               <div class="streakBadge">
@@ -396,10 +403,10 @@
               "
             >
             <div>
-              <div class="primaryText" style="font-weight:bold;">
+              <div class="popupPrimary" style="font-weight:bold;">
                 ${g.name}
               </div>
-              <div class="secondaryText" style="font-size:14px;">
+              <div class="popupSecondary" style="font-size:14px;">
                 ${Math.floor(g.minutes / 60)}h ${g.minutes % 60}m played
               </div>
               ${badgeHtml}
@@ -409,10 +416,12 @@
         });
       }
       popup.appendChild(box);
+      
       popup.onclick = () => {
         popup.remove();
         isPopupOpen = false;
       };
+      
       document.body.appendChild(popup);
     }
     initData();
