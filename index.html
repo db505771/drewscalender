@@ -11,51 +11,56 @@
       user-scalable=no
     "
   />
-
   <title>Playtime Calendar</title>
-
   <style>
+    :root {
+      --color1: #FFFFFF;
+      --color2: #FFFFFF;
+      --color3: #AAAAAA;
+      --color4: #666666;
+    }
     html,
     body {
       margin: 0;
       width: 100%;
       height: 100%;
-      overflow: hidden; 
-      background-color: transparent; /* Made background transparent */
+      overflow: hidden;
+      background-color: transparent;
       color: white;
       font-family: 'Segoe UI', Arial, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
       padding: 20px;
-      touch-action: pan-x; 
+      touch-action: pan-x;
       box-sizing: border-box;
     }
-
     h1 {
       margin-bottom: 20px;
       text-align: center;
       width: 100%;
       user-select: none;
+      color: var(--color1);
+      background: linear-gradient(90deg,var(--color1) 0%,var(--color2) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-
     .calendar-container {
       display: flex;
       justify-content: center;
       width: 100%;
     }
-
     .calendar {
       display: grid;
-      grid-template-columns: repeat(5, 60px); 
+      grid-template-columns: repeat(5, 60px);
       gap: 10px;
       justify-content: center;
     }
-
     .day {
-      width: 60px; 
-      height: 60px; 
-      background-color: rgba(26, 43, 61, 0.4); /* Glass translucent background */
+      width: 60px;
+      height: 60px;
+      background-color: rgba(26, 43, 61, 0.4);
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -66,16 +71,18 @@
       box-sizing: border-box;
       user-select: none;
       border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--color1);
+      background-image:
+        linear-gradient(rgba(26,43,61,0.4),rgba(26,43,61,0.4)),
+        linear-gradient(90deg,var(--color1) 0%,var(--color2) 100%);
+      background-clip: padding-box;
     }
-
     .day.played {
       background-color: rgba(30, 130, 76, 0.7);
     }
-
     .day.today {
       border: 2px solid #00aced;
     }
-
     /* LIQUID GLASS STREAK BADGE FOR POPUP CARD */
     .streakBadge {
       display: inline-flex;
@@ -93,13 +100,12 @@
       font-size: 11px;
       font-weight: 800;
       color: #ffffff;
-      box-shadow: 
+      box-shadow:
         inset 0 1px 1px rgba(255, 255, 255, 0.3),
         0 4px 10px rgba(255, 40, 100, 0.3),
         0 1px 3px rgba(0, 0, 0, 0.4);
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
     }
-
     .streakIcon {
       display: flex;
       align-items: center;
@@ -107,31 +113,77 @@
       width: 12px;
       height: 12px;
     }
-
     .streakIcon svg {
       width: 100%;
       height: 100%;
       fill: #fff;
       filter: drop-shadow(0 1px 2px rgba(255, 90, 0, 0.6));
     }
+    /* PRIMARY TEXT */
+    .primaryText {
+      color: var(--color1);
+      background: linear-gradient(90deg,var(--color1) 0%,var(--color2) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    /* SECONDARY / GREY TEXT */
+    .secondaryText {
+      color: var(--color3);
+      background: linear-gradient(90deg,var(--color3) 0%,var(--color4) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
   </style>
 </head>
 <body>
-  <h1 id="calendar-title">Loading...</h1>
+  <h1 id="calendar-title" class="primaryText">Loading...</h1>
   <div class="calendar-container">
     <div class="calendar" id="calendar"></div>
   </div>
-
   <script>
+    /* FOUR-COLOR URL SYSTEM */
+    function getHexColor(value, fallback) {
+      if (!value) return fallback;
+      value = value.trim().replace(/^#/, "");
+      if (/^[0-9a-fA-F]{3}$/.test(value)) {
+        value = value.split("").map(c => c + c).join("");
+      }
+      if (/^[0-9a-fA-F]{6}$/.test(value)) {
+        return "#" + value.toUpperCase();
+      }
+      return fallback;
+    }
+    function applyURLColors() {
+      const defaults = [
+        "#FFFFFF",
+        "#FFFFFF",
+        "#AAAAAA",
+        "#666666"
+      ];
+      const hash = window.location.hash.replace(/^#/, "");
+      const values = hash.split("/");
+      const colors = [
+        getHexColor(values[0], defaults[0]),
+        getHexColor(values[1], defaults[1]),
+        getHexColor(values[2], defaults[2]),
+        getHexColor(values[3], defaults[3])
+      ];
+      document.documentElement.style.setProperty("--color1", colors[0]);
+      document.documentElement.style.setProperty("--color2", colors[1]);
+      document.documentElement.style.setProperty("--color3", colors[2]);
+      document.documentElement.style.setProperty("--color4", colors[3]);
+    }
+    applyURLColors();
+    window.addEventListener("hashchange", applyURLColors);
     const csvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRo-SarpignS39lDSaIGsV13WyUJOURcyVaRP_mEqY6XfBxby9WA_XCf5AhXi8OcwHDiP4FLqBwMGKw/pub?output=csv";
     const gameApi = "https://script.google.com/macros/s/AKfycby5tKKny4hqGyG--JQxP4IVe2C8WWGO6sMij6p66MdSmLFVDUn6TbeBbM2L51TdWia_/exec";
-
     let csvRows = [];
     let gameData = [];
     let currentDate = new Date();
     let isLoading = true;
     let isPopupOpen = false;
-
     window.addEventListener('touchmove', function(e) {
       if (!isPopupOpen) {
         if (Math.abs(e.touches[0].clientY) > Math.abs(e.touches[0].clientX)) {
@@ -139,7 +191,6 @@
         }
       }
     }, { passive: false });
-
     function formatDateKey(dateInput) {
       const d = new Date(dateInput);
       if (isNaN(d.getTime())) return "";
@@ -148,17 +199,14 @@
       const day = String(d.getDate()).padStart(2, '0');
       return `${year}-${month}-${day}`;
     }
-
     async function initData() {
       try {
         const [csvRes, apiRes] = await Promise.all([
           fetch(csvUrl).then(res => res.text()),
           fetch(gameApi).then(res => res.json())
         ]);
-
         csvRows = csvRes.trim().split("\n").slice(1).map(row => row.split(","));
         gameData = apiRes;
-        
         isLoading = false;
         buildCalendar();
       } catch (e) {
@@ -166,7 +214,6 @@
         console.error(e);
       }
     }
-
     function getMonthDays(year, month) {
       const date = new Date(year, month, 1);
       const days = [];
@@ -176,21 +223,16 @@
       }
       return days;
     }
-
     function buildCalendar() {
       if (isLoading) return;
-
       const calendar = document.getElementById("calendar");
       const title = document.getElementById("calendar-title");
-
       const year = currentDate.getFullYear();
       const month = currentDate.getMonth();
       const today = new Date();
       const isCurrentMonth = (month === today.getMonth() && year === today.getFullYear());
       const monthName = currentDate.toLocaleString("default", { month: "long" });
-      
       title.textContent = `${monthName} ${year}`;
-
       const playedDates = new Set();
       for (const row of csvRows) {
         const rawDate = row[0];
@@ -200,57 +242,46 @@
           playedDates.add(date.getDate());
         }
       }
-
       const days = getMonthDays(year, month);
       let htmlString = "";
-
       days.forEach(day => {
         const dateNum = day.getDate();
         let classes = "day";
-
         if (playedDates.has(dateNum)) {
           classes += " played";
         }
         if (isCurrentMonth && dateNum === today.getDate()) {
           classes += " today";
         }
-
         htmlString += `
-          <div class="${classes}" onclick="showGamesByDay(${dateNum})">
+          <div class="${classes} primaryText" onclick="showGamesByDay(${dateNum})">
             ${dateNum}<span></span>
           </div>
         `;
       });
-
       calendar.innerHTML = htmlString;
     }
-
     function showGamesByDay(dateNum) {
       const selectedDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), dateNum);
       showGames(selectedDay);
     }
-
     let touchStartX = 0;
-    document.addEventListener("touchstart", (e) => { 
-      if (isPopupOpen) return; 
-      touchStartX = e.touches[0].clientX; 
+    document.addEventListener("touchstart", (e) => {
+      if (isPopupOpen) return;
+      touchStartX = e.touches[0].clientX;
     });
-    
-    document.addEventListener("touchend", (e) => { 
-      if (isPopupOpen) return; 
-      handleSwipe(touchStartX, e.changedTouches[0].clientX); 
+    document.addEventListener("touchend", (e) => {
+      if (isPopupOpen) return;
+      handleSwipe(touchStartX, e.changedTouches[0].clientX);
     });
-    
-    document.addEventListener("mousedown", (e) => { 
-      if (isPopupOpen) return; 
-      touchStartX = e.clientX; 
+    document.addEventListener("mousedown", (e) => {
+      if (isPopupOpen) return;
+      touchStartX = e.clientX;
     });
-    
-    document.addEventListener("mouseup", (e) => { 
-      if (isPopupOpen) return; 
-      handleSwipe(touchStartX, e.clientX); 
+    document.addEventListener("mouseup", (e) => {
+      if (isPopupOpen) return;
+      handleSwipe(touchStartX, e.clientX);
     });
-
     function handleSwipe(startX, endX) {
       const diff = startX - endX;
       if (Math.abs(diff) > 50) {
@@ -262,33 +293,26 @@
         buildCalendar();
       }
     }
-
     function calculateStreakForDay(gameId, targetDay) {
       const gameDates = new Set();
       const targetKey = formatDateKey(targetDay);
-      
       gameData.forEach(g => {
         if (g.id === gameId && g.minutes > 0) {
           const key = formatDateKey(g.date);
           if (key) gameDates.add(key);
         }
       });
-
       if (!gameDates.has(targetKey)) {
         return 0;
       }
-
       let streak = 0;
       let loopDate = new Date(targetDay.getTime());
-
       while (gameDates.has(formatDateKey(loopDate))) {
         streak++;
         loopDate.setDate(loopDate.getDate() - 1);
       }
-
       return streak;
     }
-
     function showGames(day) {
       const existing = document.getElementById("popup");
       if (existing) {
@@ -296,9 +320,7 @@
         isPopupOpen = false;
         return;
       }
-
       isPopupOpen = true;
-
       const popup = document.createElement("div");
       popup.id = "popup";
       popup.style.position = "fixed";
@@ -308,8 +330,7 @@
       popup.style.justifyContent = "center";
       popup.style.alignItems = "center";
       popup.style.zIndex = "999";
-      popup.style.touchAction = "pan-y"; 
-
+      popup.style.touchAction = "pan-y";
       const box = document.createElement("div");
       box.style.background = "rgba(26, 43, 61, 0.95)";
       box.style.backdropFilter = "blur(12px)";
@@ -320,16 +341,13 @@
       box.style.maxWidth = "400px";
       box.style.maxHeight = "70vh";
       box.style.overflowY = "auto";
-
       box.onclick = (e) => e.stopPropagation();
-
       const title = document.createElement("h2");
       title.innerText = day.toLocaleDateString();
+      title.className = "primaryText";
       box.appendChild(title);
-
       const targetDayKey = formatDateKey(day);
       const dayGames = gameData.filter(g => formatDateKey(g.date) === targetDayKey && g.minutes > 0);
-
       const mergedDayGames = {};
       dayGames.forEach(g => {
         if (!mergedDayGames[g.id]) {
@@ -337,12 +355,11 @@
         }
         mergedDayGames[g.id].minutes += g.minutes;
       });
-
       const filtered = Object.values(mergedDayGames);
-
       if (filtered.length === 0) {
         const none = document.createElement("div");
         none.innerText = "No games found.";
+        none.className = "secondaryText";
         box.appendChild(none);
       } else {
         filtered.forEach(g => {
@@ -354,10 +371,8 @@
           card.style.background = "rgba(36, 56, 79, 0.6)";
           card.style.padding = "10px";
           card.style.borderRadius = "10px";
-
           const dayStreak = calculateStreakForDay(g.id, day);
           let badgeHtml = "";
-          
           if (dayStreak >= 2) {
             badgeHtml = `
               <div class="streakBadge">
@@ -370,7 +385,6 @@
               </div>
             `;
           }
-
           card.innerHTML = `
             <img
               src="${g.image || ''}"
@@ -382,10 +396,10 @@
               "
             >
             <div>
-              <div style="font-weight:bold;">
+              <div class="primaryText" style="font-weight:bold;">
                 ${g.name}
               </div>
-              <div style="color:#ccc; font-size:14px;">
+              <div class="secondaryText" style="font-size:14px;">
                 ${Math.floor(g.minutes / 60)}h ${g.minutes % 60}m played
               </div>
               ${badgeHtml}
@@ -394,17 +408,13 @@
           box.appendChild(card);
         });
       }
-
       popup.appendChild(box);
-      
       popup.onclick = () => {
         popup.remove();
         isPopupOpen = false;
       };
-      
       document.body.appendChild(popup);
     }
-
     initData();
   </script>
 </body>
