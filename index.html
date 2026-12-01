@@ -178,9 +178,12 @@
     /* URL CUSTOMIZATION */
     function getHexColor(value, fallback) {
       if (!value) return fallback;
-      value = value.trim();
-      if (/^#?[0-9a-fA-F]{6}$/.test(value)) {
-        return value.startsWith("#") ? value : "#" + value;
+      value = value.trim().replace(/^#/, "");
+      if (/^[0-9a-fA-F]{3}$/.test(value)) {
+        value = value.split("").map(c => c + c).join("");
+      }
+      if (/^[0-9a-fA-F]{6}$/.test(value)) {
+        return "#" + value.toUpperCase();
       }
       return fallback;
     }
@@ -233,6 +236,8 @@
       root.style.setProperty("--font2", font2);
     }
     applyURLCustomization();
+    window.addEventListener("hashchange", applyURLCustomization);
+
     const csvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRo-SarpignS39lDSaIGsV13WyUJOURcyVaRP_mEqY6XfBxby9WA_XCf5AhXi8OcwHDiP4FLqBwMGKw/pub?output=csv";
     const gameApi = "https://script.google.com/macros/s/AKfycby5tKKny4hqGyG--JQxP4IVe2C8WWGO6sMij6p66MdSmLFVDUn6TbeBbM2L51TdWia_/exec";
     let csvRows = [];
